@@ -15,7 +15,7 @@ Every design is used once before any repeats. New photos added to `catalogue/` a
 
 ## How it runs
 - **Build next week's posts**: every Sunday, builds the next Monday-Friday pack into `output/`.
-- **Post to Instagram**: every weekday at 05:00 UTC, posts that day's item.
+- **Post to Instagram**: every weekday at 6:00 PM Pakistan time (13:00 UTC), posts that day's item.
   WhatsApp number used in captions: +92 333 3619916 (change `WHATSAPP` in `zahras.py`).
   It only posts for real once the two secrets below exist.
 
