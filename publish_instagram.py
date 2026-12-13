@@ -61,7 +61,17 @@ def publish(creation_id):
     print("Published, media id:", res.get("id"))
 
 
+def check_connection():
+    """Read-only test: shows which Instagram account the secrets point to. Posts nothing."""
+    if not (UID and TOKEN):
+        sys.exit("IG_USER_ID and IG_ACCESS_TOKEN secrets are not both set.")
+    info = api("GET", UID, {"fields": "username,media_count"})
+    print("Connection OK. Instagram account: @%s (%s posts)" % (info.get("username"), info.get("media_count")))
+
+
 def main():
+    if os.environ.get("CHECK_ONLY"):
+        return check_connection()
     today = os.environ.get("POST_DATE") or dt.date.today().isoformat()
     files = sorted(glob.glob(os.path.join(ROOT, "output", "week-*", today + "_*")))
     caps = [f for f in files if f.endswith(".txt")]

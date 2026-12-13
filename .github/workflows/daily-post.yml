@@ -8,6 +8,10 @@ on:
         description: "Only show what would be posted"
         type: boolean
         default: true
+      check_only:
+        description: "Only test the Instagram connection (posts nothing)"
+        type: boolean
+        default: false
 permissions:
   contents: read
 jobs:
@@ -20,4 +24,5 @@ jobs:
           IG_USER_ID: ${{ secrets.IG_USER_ID }}
           IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
           DRY_RUN: ${{ inputs.dry_run && '1' || '' }}
+          CHECK_ONLY: ${{ inputs.check_only && '1' || '' }}
         run: python3 publish_instagram.py
