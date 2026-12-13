@@ -59,6 +59,10 @@ def wait_ready(cid):
 def publish(creation_id):
     res = api("POST", "%s/media_publish" % UID, {"creation_id": creation_id})
     print("Published, media id:", res.get("id"))
+    day = os.environ.get("POST_DATE") or dt.date.today().isoformat()
+    os.makedirs(os.path.join(ROOT, "output", "posted"), exist_ok=True)
+    with open(os.path.join(ROOT, "output", "posted", day + ".posted"), "w") as f:
+        f.write("media id %s\n" % res.get("id"))
 
 
 def check_connection():
@@ -78,6 +82,10 @@ def main():
     media = [f for f in files if f.endswith((".jpg", ".mp4"))]
     if not caps or not media:
         print("Nothing scheduled for", today)
+        return
+    marker = os.path.join(ROOT, "output", "posted", today + ".posted")
+    if os.path.exists(marker) and not os.environ.get("CHECK_ONLY"):
+        print("Already posted for", today, "- skipping so nothing is posted twice.")
         return
     caption = open(caps[0], encoding="utf-8").read().strip()
     kind = "REEL" if media[0].endswith(".mp4") else ("CAROUSEL" if len(media) > 1 else "IMAGE")

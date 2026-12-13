@@ -8,12 +8,16 @@ on:
         description: "Only show what would be posted"
         type: boolean
         default: true
+      post_date:
+        description: "Optional: post the item for this date (YYYY-MM-DD) instead of today"
+        type: string
+        default: ""
       check_only:
         description: "Only test the Instagram connection (posts nothing)"
         type: boolean
         default: false
 permissions:
-  contents: read
+  contents: write
 jobs:
   post:
     runs-on: ubuntu-latest
@@ -25,4 +29,12 @@ jobs:
           IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
           DRY_RUN: ${{ inputs.dry_run && '1' || '' }}
           CHECK_ONLY: ${{ inputs.check_only && '1' || '' }}
+          POST_DATE: ${{ inputs.post_date }}
         run: python3 publish_instagram.py
+      - name: Remember what was posted
+        run: |
+          git config user.name "github-actions"
+          git config user.email "github-actions@users.noreply.github.com"
+          mkdir -p output/posted
+          git add output/posted
+          git diff --cached --quiet || (git commit -m "Mark post as published" && git pull --rebase -q && git push -q)
