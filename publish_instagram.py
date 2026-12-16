@@ -98,11 +98,13 @@ def main():
         wait_public(raw_url(m))
     if kind == "IMAGE":
         c = api("POST", "%s/media" % UID, {"image_url": raw_url(media[0]), "caption": caption})
+        wait_ready(c["id"])
         publish(c["id"])
     elif kind == "CAROUSEL":
         kids = []
         for m in media:
             k = api("POST", "%s/media" % UID, {"image_url": raw_url(m), "is_carousel_item": "true"})
+            wait_ready(k["id"])
             kids.append(k["id"])
         c = api("POST", "%s/media" % UID, {"media_type": "CAROUSEL", "children": ",".join(kids), "caption": caption})
         wait_ready(c["id"])
