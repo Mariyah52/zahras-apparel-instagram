@@ -73,6 +73,21 @@ def check_connection():
     print("Connection OK. Instagram account: @%s (%s posts)" % (info.get("username"), info.get("media_count")))
 
 
+def clean_caption(text):
+    """Drop the 'Hashtags' heading and the whole 'SEO' section; keep the hashtags themselves."""
+    out, skip = [], False
+    for line in text.splitlines():
+        if line.strip() == "SEO":
+            skip = True
+            continue
+        if skip:
+            continue
+        if line.strip() == "Hashtags":
+            continue
+        out.append(line)
+    return "\n".join(out).strip()
+
+
 def main():
     if os.environ.get("CHECK_ONLY"):
         return check_connection()
@@ -87,7 +102,7 @@ def main():
     if os.path.exists(marker) and not os.environ.get("CHECK_ONLY"):
         print("Already posted for", today, "- skipping so nothing is posted twice.")
         return
-    caption = open(caps[0], encoding="utf-8").read().strip()
+    caption = clean_caption(open(caps[0], encoding="utf-8").read())
     kind = "REEL" if media[0].endswith(".mp4") else ("CAROUSEL" if len(media) > 1 else "IMAGE")
     print("Date:", today, "| type:", kind, "|", len(media), "file(s)")
     print("Caption:\n" + caption + "\n")
